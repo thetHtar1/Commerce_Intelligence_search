@@ -32,7 +32,7 @@ Online shoppers often switch between e-commerce platforms and general-purpose AI
 
 ## Repository status
 
-This repository currently contains a research and engineering scaffold. Retrieval and ranking modules mark the intended implementation points; no product dataset or trained model is included yet.
+This repository is a research and engineering scaffold. It includes a rule-based query-intent baseline, a curated product-category lexicon, and a broad product-category model training workflow. Retrieval and ranking modules remain planned implementation points; a live product search catalog is not included.
 
 ## Repository layout
 
@@ -55,3 +55,11 @@ pip install -r requirements.txt
 Add source catalog data under `data/raw/`. Keep derived data under `data/interim/` and `data/processed/`, and record relevance judgments under `data/labels/`.
 
 Currency reference data and the query-resolution training workflow are documented in [`docs/currency_data_and_training.md`](docs/currency_data_and_training.md). The CLDR-derived currency dataset is stored under `data/training/currency_resolution/`.
+
+Product-category data and training instructions are in [`data/training/product_category_recognition/README.md`](data/training/product_category_recognition/README.md). The downloaded raw Parquet source is excluded from Git; see [`data/raw/product_category_recognition/README.md`](data/raw/product_category_recognition/README.md) to retrieve the pinned source file.
+
+To enter a query and print its structured intent from the repository root:
+
+```bash
+python -c 'import json; from src.query_understanding.rule_based_baseline import predict_intent; query=input("Query: "); print(json.dumps(predict_intent(query), indent=2, ensure_ascii=False))'
+```

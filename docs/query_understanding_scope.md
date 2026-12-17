@@ -137,6 +137,13 @@ rather than a numeric constraint.
 The extraction logic must preserve this distinction and avoid treating
 similar wording as equivalent when the meanings differ.
 
+The current baseline reads product-category names and aliases from
+`data/training/product_category_recognition/category_lexicon.csv`. This is
+a curated seed catalog, not complete category coverage. ESCI does not
+provide product-category labels, so category-model training needs an
+additional labeled taxonomy dataset; see
+[`esci_category_training_plan.md`](esci_category_training_plan.md).
+
 ## 5. Edge Cases to Address
 
 1.  **Price operators:** distinguish terms such as `under`, `below`,

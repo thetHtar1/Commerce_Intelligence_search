@@ -16,6 +16,8 @@ except ImportError:  # Support direct execution as a script from the repository 
 
 DEFAULT_CURRENCY_DATA_DIR = DEFAULT_DATA_DIR.parent / "currency_resolution"
 DEFAULT_OPERATOR_LEXICON = DEFAULT_DATA_DIR / "operator_phrase_lexicon.csv"
+DEFAULT_CATEGORY_LEXICON = DEFAULT_DATA_DIR.parent / "product_category_recognition" / "category_lexicon.csv"
+DEFAULT_CATEGORY_MODEL_PATH = DEFAULT_DATA_DIR.parents[2] / "experiments" / "models" / "product_category" / "amazon_products_tfidf.joblib"
 
 
 def _currency_pattern_parts() -> tuple[str, str]:
@@ -97,48 +99,64 @@ OPERATOR = _phrase_pattern(sorted(OPERATOR_BY_PHRASE, key=lambda phrase: (-len(p
 SOFT_MARKER_PATTERN = _phrase_pattern(SOFT_MARKER_PHRASES)
 
 
-PRODUCT_CATEGORIES = [
-    "washing machine",
-    "cleaning spray",
-    "water bottle",
-    "office chair",
-    "running shoes",
-    "hiking backpack",
-    "hiking shoes",
-    "furniture store",
-    "cordless vacuum",
-    "noise-cancelling headphones",
-    "Bluetooth speaker",
-    "portable monitor",
-    "smartwatch",
-    "headphones",
-    "dishwasher",
-    "refrigerator",
-    "conditioner",
-    "shampoo",
-    "laptop",
-    "chair",
-    "desk",
-    "sofa",
-    "speaker",
-    "monitor",
-    "printer",
-    "bottle",
-    "sheets",
-    "backpack",
-    "bag",
-    "jacket",
-    "watch",
-    "sunglasses",
-    "tablet",
-    "camera",
-    "vacuum",
-    "detergent",
-    "snacks",
-    "phone",
-    "pan",
+def _load_product_category_phrases(
+    path: Path | None = None,
+) -> list[tuple[str, str]]:
+    """Load category names and aliases, longest phrase first."""
+    path = path or DEFAULT_CATEGORY_LEXICON
+    if not path.is_file():
+        raise FileNotFoundError(f"Product category lexicon not found: {path}")
+    phrase_to_category: dict[str, str] = {}
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            category = (row.get("canonical_category") or "").strip().casefold()
+            if not category:
+                continue
+            phrases = [category, *(row.get("aliases") or "").split("|")]
+            for raw_phrase in phrases:
+                phrase = " ".join(raw_phrase.casefold().split())
+                if not phrase:
+                    continue
+                existing = phrase_to_category.get(phrase)
+                if existing and existing != category:
+                    raise ValueError(
+                        f"Product category phrase {phrase!r} maps to both "
+                        f"{existing!r} and {category!r}"
+                    )
+                phrase_to_category[phrase] = category
+    return sorted(phrase_to_category.items(), key=lambda item: (-len(item[0]), item[0]))
+
+
+PRODUCT_CATEGORY_PHRASES = _load_product_category_phrases()
+PRODUCT_CATEGORY_PATTERNS = [
+    (
+        category,
+        re.compile(
+            r"(?<!\w)(?:"
+            + r"\s+".join(re.escape(token) for token in phrase.split())
+            + r")(?!\w)",
+            flags=re.IGNORECASE,
+        ),
+    )
+    for phrase, category in PRODUCT_CATEGORY_PHRASES
 ]
-PRODUCT_CATEGORIES.sort(key=len, reverse=True)
+
+
+@functools.lru_cache(maxsize=1)
+def _load_category_model() -> Any | None:
+    if not DEFAULT_CATEGORY_MODEL_PATH.is_file():
+        return None
+    import joblib
+
+    bundle = joblib.load(DEFAULT_CATEGORY_MODEL_PATH)
+    return bundle["model"]
+
+
+def _predict_broad_category(query: str) -> str | None:
+    model = _load_category_model()
+    if model is None:
+        return None
+    return str(model.predict([query])[0])
 
 NUMBER = rf"(?:(?:{CURRENCY_SYMBOL_PATTERN})\s*)?\d[\d,]*(?:\.\d+)?"
 UNIT = rf"(?:\s*(?:(?:baht|{CURRENCY_CODE_PATTERN})(?!\w)|stars?|GB|TB|kg|grams?|lb|liters?|liter|hours?|days?|inches?|reviews?|x))?"
@@ -323,7 +341,7 @@ def _word_pattern(phrase: str) -> re.Pattern[str] | None:
 
 def _has_product_context(query: str, start: int, end: int) -> bool:
     context = query[max(0, start - 28):min(len(query), end + 40)]
-    return any(re.search(rf"(?<!\w){re.escape(category)}(?!\w)", context, re.I) for category in PRODUCT_CATEGORIES)
+    return any(pattern.search(context) for _, pattern in PRODUCT_CATEGORY_PATTERNS)
 
 
 def predict_spans(query: str, lexicon: list[dict[str, str]] | None = None) -> list[dict[str, Any]]:
@@ -502,13 +520,11 @@ def predict_intent(query: str, lexicon: list[dict[str, str]] | None = None) -> d
     lexicon = lexicon or load_lexicon()
     normalized = " ".join(query.casefold().split())
     category = next(
-        (
-            item.casefold()
-            for item in PRODUCT_CATEGORIES
-            if re.search(rf"(?<!\w){re.escape(item)}(?!\w)", query, flags=re.IGNORECASE)
-        ),
+        (canonical for canonical, pattern in PRODUCT_CATEGORY_PATTERNS if pattern.search(query)),
         None,
     )
+    if category is None:
+        category = _predict_broad_category(query)
     intent: dict[str, Any] = {
         "original_query": query,
         "normalized_query": normalized,

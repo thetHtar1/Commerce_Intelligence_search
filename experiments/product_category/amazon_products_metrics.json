@@ -1,0 +1,242 @@
+{
+  "source": "aslan-ng/amazon_products_2023@924465b",
+  "source_path": "data/raw/product_category_recognition/amazon_products_2023.parquet",
+  "target": "main_category",
+  "task": "broad_product_category_classification_from_product_text",
+  "model": "word_tfidf_complement_nb",
+  "min_category_count": 20,
+  "category_counts": {
+    "all beauty": 65,
+    "all electronics": 3002,
+    "amazon fashion": 35711,
+    "amazon home": 13793,
+    "appliances": 304,
+    "arts, crafts & sewing": 870,
+    "automotive": 5962,
+    "baby": 23,
+    "camera & photo": 840,
+    "car electronics": 69,
+    "cell phones & accessories": 3432,
+    "collectible coins": 31,
+    "collectibles & fine art": 114,
+    "computers": 1651,
+    "gps & navigation": 50,
+    "handmade": 1126,
+    "health & personal care": 3358,
+    "home audio & theater": 207,
+    "industrial & scientific": 2437,
+    "musical instruments": 505,
+    "office products": 2916,
+    "pet supplies": 1877,
+    "portable audio & accessories": 27,
+    "sports & outdoors": 2898,
+    "sports collectibles": 21,
+    "tools & home improvement": 7890,
+    "toys & games": 139
+  },
+  "excluded_low_frequency_categories": [
+    "amazon devices",
+    "amazon fire tv",
+    "digital music",
+    "entertainment",
+    "grocery",
+    "software",
+    "video games"
+  ],
+  "split": {
+    "strategy": "stratified_random",
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "examples": {
+    "total": 89318,
+    "train": 71454,
+    "test": 17864
+  },
+  "category_count": 27,
+  "accuracy": 0.8617330944917152,
+  "macro_f1": 0.6203470033872999,
+  "weighted_f1": 0.85357151429857,
+  "classification_report": {
+    "all beauty": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 13.0
+    },
+    "all electronics": {
+      "precision": 0.7325408618127786,
+      "recall": 0.8216666666666667,
+      "f1-score": 0.7745483110761979,
+      "support": 600.0
+    },
+    "amazon fashion": {
+      "precision": 0.9515285045442027,
+      "recall": 0.9675161019322319,
+      "f1-score": 0.9594557067481255,
+      "support": 7142.0
+    },
+    "amazon home": {
+      "precision": 0.7872807017543859,
+      "recall": 0.9108372598767669,
+      "f1-score": 0.8445639388338094,
+      "support": 2759.0
+    },
+    "appliances": {
+      "precision": 0.6888888888888889,
+      "recall": 0.5081967213114754,
+      "f1-score": 0.5849056603773585,
+      "support": 61.0
+    },
+    "arts, crafts & sewing": {
+      "precision": 0.7844827586206896,
+      "recall": 0.5229885057471264,
+      "f1-score": 0.6275862068965518,
+      "support": 174.0
+    },
+    "automotive": {
+      "precision": 0.8023255813953488,
+      "recall": 0.9253981559094719,
+      "f1-score": 0.8594783962631374,
+      "support": 1193.0
+    },
+    "baby": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 5.0
+    },
+    "camera & photo": {
+      "precision": 0.8653846153846154,
+      "recall": 0.8035714285714286,
+      "f1-score": 0.8333333333333334,
+      "support": 168.0
+    },
+    "car electronics": {
+      "precision": 1.0,
+      "recall": 0.21428571428571427,
+      "f1-score": 0.35294117647058826,
+      "support": 14.0
+    },
+    "cell phones & accessories": {
+      "precision": 0.8764204545454546,
+      "recall": 0.8981077147016011,
+      "f1-score": 0.8871315600287563,
+      "support": 687.0
+    },
+    "collectible coins": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6666666666666666,
+      "support": 6.0
+    },
+    "collectibles & fine art": {
+      "precision": 0.92,
+      "recall": 1.0,
+      "f1-score": 0.9583333333333334,
+      "support": 23.0
+    },
+    "computers": {
+      "precision": 0.8690476190476191,
+      "recall": 0.8848484848484849,
+      "f1-score": 0.8768768768768769,
+      "support": 330.0
+    },
+    "gps & navigation": {
+      "precision": 1.0,
+      "recall": 0.3,
+      "f1-score": 0.46153846153846156,
+      "support": 10.0
+    },
+    "handmade": {
+      "precision": 0.8095238095238095,
+      "recall": 0.22666666666666666,
+      "f1-score": 0.3541666666666667,
+      "support": 225.0
+    },
+    "health & personal care": {
+      "precision": 0.8235294117647058,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.8284023668639053,
+      "support": 672.0
+    },
+    "home audio & theater": {
+      "precision": 0.8636363636363636,
+      "recall": 0.4634146341463415,
+      "f1-score": 0.6031746031746031,
+      "support": 41.0
+    },
+    "industrial & scientific": {
+      "precision": 0.7522123893805309,
+      "recall": 0.3490759753593429,
+      "f1-score": 0.47685834502103785,
+      "support": 487.0
+    },
+    "musical instruments": {
+      "precision": 0.8636363636363636,
+      "recall": 0.7524752475247525,
+      "f1-score": 0.8042328042328042,
+      "support": 101.0
+    },
+    "office products": {
+      "precision": 0.7873376623376623,
+      "recall": 0.8319039451114922,
+      "f1-score": 0.8090075062552127,
+      "support": 583.0
+    },
+    "pet supplies": {
+      "precision": 0.8657894736842106,
+      "recall": 0.8773333333333333,
+      "f1-score": 0.871523178807947,
+      "support": 375.0
+    },
+    "portable audio & accessories": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 5.0
+    },
+    "sports & outdoors": {
+      "precision": 0.8264058679706602,
+      "recall": 0.5827586206896552,
+      "f1-score": 0.6835187057633973,
+      "support": 580.0
+    },
+    "sports collectibles": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1-score": 0.75,
+      "support": 4.0
+    },
+    "tools & home improvement": {
+      "precision": 0.7728194726166329,
+      "recall": 0.7243346007604563,
+      "f1-score": 0.7477919528949951,
+      "support": 1578.0
+    },
+    "toys & games": {
+      "precision": 1.0,
+      "recall": 0.07142857142857142,
+      "f1-score": 0.13333333333333333,
+      "support": 28.0
+    },
+    "accuracy": 0.8617330944917152,
+    "macro avg": {
+      "precision": 0.7552885481683305,
+      "recall": 0.5822274697112932,
+      "f1-score": 0.6203470033872999,
+      "support": 17864.0
+    },
+    "weighted avg": {
+      "precision": 0.8601997444890578,
+      "recall": 0.8617330944917152,
+      "f1-score": 0.85357151429857,
+      "support": 17864.0
+    }
+  },
+  "limitations": [
+    "This dataset labels broad Amazon product categories, not fine-grained product types.",
+    "Product titles and descriptions differ from short shopping queries; query-level evaluation is still needed.",
+    "This is not training on ESCI; ESCI has query-product relevance labels rather than product-category labels."
+  ]
+}

@@ -6,6 +6,9 @@ __pycache__/
 venv/
 .env
 
+# Downloaded third-party category source data (retrieve with the documented script/URL).
+data/raw/product_category_recognition/*.parquet
+
 # Jupyter
 .ipynb_checkpoints/
 
