@@ -4,6 +4,9 @@
 - `expression_lexicon.csv`: candidate expression vocabulary and typical contextual meanings.
 - `contextual_query_examples.csv`: constructed queries with span-level JSON annotations.
 - `contextual_query_examples.jsonl`: the same examples in JSON Lines format; `expression_annotations` is a native JSON array.
+- `operator_phrase_lexicon.csv`: curated English numeric-bound and range phrases mapped to canonical operators, plus soft-preference markers.
+- `operator_phrase_examples.csv` and `.jsonl`: expected structured-intent outputs for every catalog phrase and regression case.
+- `operator_phrase_manifest.json`: catalog and example counts and provenance.
 - [`../../../docs/label_guide.md`](../../../docs/label_guide.md): finalized V1 annotation labels and their projection to the query-intent object.
 
 ## Intended use
@@ -17,6 +20,15 @@ All query examples are constructed seed examples, not real customer search logs.
 ## Validation and splits
 
 Run `python src/query_understanding/validate_dataset.py` from the repository root to check duplicate expressions and queries, annotation fields and spans, label/operator values, and CSV/JSONL consistency.
+
+Rebuild and check the operator phrase cases with:
+
+```bash
+python src/query_understanding/build_operator_dataset.py
+python src/query_understanding/validate_operator_dataset.py
+```
+
+The operator catalog is English-focused and curated, not a complete list of every possible paraphrase. Its mappings follow the V1 conventions documented in [`../../../docs/label_guide.md`](../../../docs/label_guide.md); add a new phrase together with its canonical mapping and expected-output example.
 
 Run `python src/query_understanding/split_dataset.py` to create deterministic 70/15/15 train, validation, and test files under `data/processed/expression_understanding/v1/`. Rows are grouped by delexicalized query template so one template group stays in one split. The resulting partitions are provisional until the seed annotations have been reviewed.
 

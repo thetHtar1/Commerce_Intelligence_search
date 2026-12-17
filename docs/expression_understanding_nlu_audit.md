@@ -91,3 +91,7 @@ Domain ဖြန့်ဝေမှုမှာ electronics 39 ခု၊ furnitur
 - `src/query_understanding/validate_dataset.py`
 - `src/query_understanding/split_dataset.py`
 - `data/processed/expression_understanding/v1/split_summary.json`
+
+## Audit နောက်ပိုင်း ထည့်ထားသော operator phrase catalog
+
+Audit ထဲမှာ တွေ့ရှိခဲ့တဲ့ operator normalization လိုအပ်ချက်ကို ဖြည့်ရန် `data/training/expression_understanding/operator_phrase_lexicon.csv` ကို ထည့်ထားပါတယ်။ Catalog မှာ numeric operator phrase 105 ခု၊ soft marker 8 ခုနဲ့ expected structured-intent output 115 ခု ပါဝင်ပါတယ်။ `not over` ကို `lte`, `over` ကို `gt` လို့ map လုပ်ပြီး baseline က catalog ကို တိုက်ရိုက်ဖတ်ပါတယ်။ စစ်ရန် `python src/query_understanding/validate_operator_dataset.py` ကို run လုပ်ပါ။ Phrase စာရင်းက English-focused curated coverage ဖြစ်ပြီး language အားလုံး/ဖြစ်နိုင်သမျှ paraphrase အားလုံးကို ဖုံးလွှမ်းတယ်လို့ မဆိုလိုပါ။

@@ -43,6 +43,24 @@ Numeric values are recorded even when they belong to a soft preference. For exam
 9. Do not infer missing requirements, budgets, units, certifications, or product properties. Context may resolve an explicit reference such as `preferably less` to a prior numeric bound; record that value only when the reference is unambiguous.
 10. Span annotations must not overlap. If two separate requirements occur, annotate their separate spans.
 
+## Numeric operator phrase catalog
+
+The rule-based baseline reads numeric phrase mappings from `data/training/expression_understanding/operator_phrase_lexicon.csv`. Use these V1 mappings consistently:
+
+| Phrase examples | Canonical operator | Meaning |
+|---|---|---|
+| `under`, `below`, `up to`, `within`, `at most`, `no more than`, `not over`, `not above`, `not exceeding` | `lte` | Inclusive upper bound under this project's V1 convention. |
+| `less than`, `strictly less than`, `cheaper than` | `lt` | Strict upper bound. |
+| `over`, `above`, `more than`, `greater than`, `exceeds` | `gt` | Strict lower bound. |
+| `at least`, `no less than`, `not less than`, `not below`, `minimum` | `gte` | Inclusive lower bound. |
+| `exactly`, `precisely`, `equal to` | `eq` | Exact value. |
+| `between 100 and 200`, `from 100 to 200` | `between` | Range with inclusive endpoints under the V1 convention. |
+| `around`, `about`, `roughly`, `close to`, `near` | `near` | Approximate value, not an exact threshold. |
+
+The phrase `not over 200 baht` therefore maps to `price <= 200 THB`; `over 200 baht` maps to `price > 200 THB`. The word `not` in `not over` modifies the upper-bound operator; it is not an independent product exclusion. Preference markers such as `ideally`, `preferably`, and `I prefer` make a nearby bound soft while preserving its operator and value.
+
+The catalog includes suffix forms such as `200 baht max` and `200 baht or less`. Its current inventory has 105 numeric operator phrase entries and 8 soft markers. The expected-output cases are curated rule coverage, not real customer queries or an exhaustive English paraphrase set. Run `python src/query_understanding/validate_operator_dataset.py` to check the mappings against the baseline output.
+
 ## Projection to the V1 query intent object
 
 The V1 query intent object keeps its agreed top-level fields: `original_query`, `normalized_query`, `language`, `query_type`, `product_category`, `attributes`, `constraints`, `soft_preferences`, `ambiguities`, and `needs_clarification`.
